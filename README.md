@@ -14,7 +14,7 @@ Agenda tipo diario para escribir con el lápiz en una tablet Lenovo (Android). F
 
 Todo lo que escribes se guarda **solo en la tablet** (en el almacenamiento del navegador). Nada se sube a GitHub ni a ningún servidor. El repositorio solo tiene el código de la app, que es igual para todo el mundo.
 
-- **PIN:** en Ajustes puedes poner un PIN de 4 a 6 números. La agenda lo pide al abrirse y cada vez que vuelves a ella.
+- **PIN:** la primera vez que abres la agenda te pide crear un PIN de 4 números. Desde ahí lo pide al abrirla y cada vez que vuelves a ella. Puedes cambiarlo en Ajustes.
 - **Copia de seguridad:** como los datos viven en la tablet, descarga una copia de vez en cuando (Ajustes → Descargar copia). Si borras los datos de Chrome o cambias de tablet, puedes restaurarla.
 
 ## Publicarla con GitHub Pages
@@ -23,7 +23,7 @@ Todo lo que escribes se guarda **solo en la tablet** (en el almacenamiento del n
 2. En **Source**, elige **Deploy from a branch**, rama **main** y carpeta **/ (root)**. Guarda.
 3. En uno o dos minutos tendrás la dirección: `https://TU-USUARIO.github.io/mi-agenda/`.
 
-GitHub Pages en un repositorio **privado** requiere un plan de pago (GitHub Pro). Con la cuenta gratis, el repositorio debe ser **público** para usar Pages. Eso no expone nada tuyo, porque tus datos nunca están en el repositorio, y el PIN protege la app en tu tablet.
+El repositorio es público para poder usar GitHub Pages gratis. Eso no expone nada tuyo: tus datos nunca están en el repositorio, solo el código, y el PIN protege la app en tu tablet.
 
 ## Instalarla en la tablet Lenovo
 

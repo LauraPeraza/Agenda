@@ -275,8 +275,8 @@ textarea{resize:vertical;min-height:80px}
           <input type="text" id="sClient" placeholder="xxxx.apps.googleusercontent.com">
           <div class="addrow"><button class="btn primary" id="sGoogleSave">Guardar</button></div></div>
         <div class="card"><h2>Bloqueo con PIN</h2><p class="muted" id="sPinTxt"></p>
-          <div class="addrow"><input type="password" id="sPin" inputmode="numeric" maxlength="6" placeholder="PIN de 4 a 6 números"><button class="btn primary" id="sPinSet">Guardar</button></div>
-          <div class="addrow"><button class="btn ghost" id="sPinOff">Quitar PIN</button><button class="btn ghost" id="sLockNow">Bloquear ahora</button></div></div>
+          <div class="addrow"><input type="password" id="sPin" inputmode="numeric" maxlength="6" placeholder="Nuevo PIN de 4 a 6 números"><button class="btn primary" id="sPinSet">Guardar</button></div>
+          <div class="addrow"><button class="btn ghost" id="sPinOff">Cambiar PIN</button><button class="btn ghost" id="sLockNow">Bloquear ahora</button></div></div>
         <div class="card"><h2>Copia de seguridad</h2><p class="muted">Todo se guarda solo en esta tablet. Descarga una copia de vez en cuando.</p>
           <div class="addrow"><button class="btn primary" id="sExport">Descargar copia</button><label class="btn ghost" style="display:inline-grid;place-items:center">Restaurar<input type="file" id="sImport" accept="application/json" hidden></label></div></div>
       </div>
@@ -284,7 +284,7 @@ textarea{resize:vertical;min-height:80px}
   </main>
 </div>
 
-<div id="lock"><div class="lockbox"><h1>Mi Agenda</h1><div class="muted">Escribe tu PIN</div><div class="dots" id="lockDots"></div><div class="pad" id="lockPad"></div></div></div>
+<div id="lock"><div class="lockbox"><h1>Mi Agenda</h1><div class="muted" id="lockMsg">Escribe tu PIN</div><div class="dots" id="lockDots"></div><div class="pad" id="lockPad"></div></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -545,7 +545,7 @@ function editList(box, arr, label) {
 function renderSettings() {
   editList($("#sHabits"), S.habits); editList($("#sMeds"), S.meds);
   $("#sGoal").textContent = S.waterGoal; $("#sEmail").value = S.email; $("#sClient").value = S.clientId;
-  $("#sPinTxt").textContent = S.pinHash ? "La agenda pide PIN al abrirla." : "Sin PIN: cualquiera con tu tablet puede abrirla.";
+  $("#sPinTxt").textContent = "La agenda pide tu PIN al abrirla y cada vez que vuelves a ella.";
 }
 const addTo = (arr, input) => { const v = input.value.trim(); if (!v) return; arr.push({ id: uid(), name: v }); input.value = ""; saveS(); renderSettings(); renderDay(); };
 $("#sHabitAdd").onclick = () => addTo(S.habits, $("#sHabitIn")); $("#sHabitIn").onkeydown = e => e.key === "Enter" && addTo(S.habits, e.target);
@@ -554,17 +554,24 @@ document.querySelectorAll("[data-goal]").forEach(b => b.onclick = () => { S.wate
 $("#sGoogleSave").onclick = () => { S.email = $("#sEmail").value.trim(); const c = $("#sClient").value.trim(); if (c !== S.clientId) { S.clientId = c; gClient = null; } saveS(); toast("Guardado"); renderDay(); };
 const hash = async s => { const b = new TextEncoder().encode("mi-agenda:" + s); if (crypto.subtle) { const h = await crypto.subtle.digest("SHA-256", b); return [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, "0")).join(""); } let h = 5381; for (const c of b) h = (h * 33) ^ c; return "w" + (h >>> 0).toString(16); };
 $("#sPinSet").onclick = async () => { const p = $("#sPin").value.trim(); if (!/^\d{4,6}$/.test(p)) return toast("Usa de 4 a 6 números"); S.pinHash = await hash(p); $("#sPin").value = ""; saveS(); renderSettings(); toast("PIN guardado"); };
-$("#sPinOff").onclick = () => { if (!S.pinHash) return; S.pinHash = ""; saveS(); renderSettings(); toast("PIN quitado"); };
+$("#sPinOff").onclick = () => lock("create");
 $("#sLockNow").onclick = () => S.pinHash ? lock() : toast("Primero guarda un PIN");
 $("#sExport").onclick = async () => { const data = await DB.all(), blob = new Blob([JSON.stringify({ app: "mi-agenda", v: 1, at: new Date().toISOString(), data })], { type: "application/json" }), a = el("a", { href: URL.createObjectURL(blob), download: "mi-agenda-" + todayKey() + ".json" }); document.body.append(a); a.click(); a.remove(); };
 $("#sImport").onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const j = JSON.parse(await f.text()); if (j.app !== "mi-agenda" || !j.data) throw 0; if (!confirm("Esto reemplaza los días que estén en la copia. ¿Seguir?")) return; for (const [k, v] of Object.entries(j.data)) await DB.set(k, v); location.reload(); } catch { toast("Ese archivo no es una copia de Mi Agenda"); } e.target.value = ""; };
 
 // ---------- Bloqueo ----------
-let entered = "";
-function lock() { entered = ""; $("#lock").classList.add("on"); drawDots(); }
-function drawDots() { $("#lockDots").replaceChildren(...Array.from({ length: Math.max(4, entered.length) }, (_, i) => el("i", { class: i < entered.length ? "f" : "" }))); }
+let entered = "", mode = "unlock", first = "";   // mode: unlock, create (first time), confirm
+const lockMsg = t => $("#lockMsg").textContent = t;
+function lock(m = "unlock") { mode = m; entered = ""; first = ""; lockMsg(m === "create" ? "Crea un PIN de 4 números para proteger tu agenda" : "Escribe tu PIN"); $("#lock").classList.add("on"); drawDots(); }
+function drawDots() { $("#lockDots").replaceChildren(...Array.from({ length: mode === "unlock" ? Math.max(4, entered.length) : 4 }, (_, i) => el("i", { class: i < entered.length ? "f" : "" }))); }
 $("#lockPad").append(...["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫"].map(k => k ? el("button", { "aria-label": k === "⌫" ? "Borrar" : k, onclick: async () => {
-  entered = k === "⌫" ? entered.slice(0, -1) : (entered + k).slice(0, 6); drawDots();
+  entered = k === "⌫" ? entered.slice(0, -1) : (entered + k).slice(0, mode === "unlock" ? 6 : 4); drawDots();
+  if (mode === "create" && entered.length === 4) { first = entered; entered = ""; mode = "confirm"; lockMsg("Escríbelo otra vez para confirmar"); drawDots(); return; }
+  if (mode === "confirm" && entered.length === 4) {
+    if (entered === first) { S.pinHash = await hash(entered); await saveS(); $("#lock").classList.remove("on"); toast("PIN guardado"); mode = "unlock"; entered = first = ""; }
+    else { lock("create"); toast("No coinciden, intenta de nuevo"); }
+    return; }
+  if (mode !== "unlock") return;
   if (entered.length >= 4 && await hash(entered) === S.pinHash) { $("#lock").classList.remove("on"); entered = ""; }
   else if (entered.length === 6) { entered = ""; drawDots(); toast("PIN incorrecto"); } } }, k) : el("span")));
 document.addEventListener("visibilitychange", () => { if (document.hidden && S.pinHash) lock(); else if (!document.hidden && diffDays(cur, todayKey()) === 1 && $("#v-hoy").classList.contains("on")) openDay(todayKey()); });
@@ -572,7 +579,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden && S.p
 // ---------- Inicio ----------
 (async () => {
   S = { ...DEFAULTS, ...(await DB.get("settings") || {}) };
-  if (S.pinHash) lock();
+  lock(S.pinHash ? "unlock" : "create");
   await openDay(todayKey());
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 })();
