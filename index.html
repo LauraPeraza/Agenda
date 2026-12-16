@@ -73,7 +73,7 @@ h2{font-size:17px;margin:0 0 12px;letter-spacing:-.2px;font-weight:650}
 .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .write textarea{min-height:60vh;font-size:18px;line-height:1.7;border-radius:var(--r);padding:22px 24px;background:#FFFDFB;border:0;box-shadow:var(--sh)}
 /* Página a lápiz */
-.pagewrap{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;display:flex;flex-direction:column;height:calc(100vh - 230px);min-height:460px}
+.pagewrap{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;display:flex;flex-direction:column;height:calc(100vh - 230px);min-height:440px}
 .tools{display:flex;gap:2px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .tools2{gap:8px;padding:8px 12px;background:#FFFBFC}
 .tool{height:40px;min-width:40px;border-radius:12px;border:0;background:transparent;display:grid;place-items:center;padding:0 6px;color:var(--ink)}
@@ -87,13 +87,13 @@ h2{font-size:17px;margin:0 0 12px;letter-spacing:-.2px;font-weight:650}
 input[type=range]{accent-color:var(--rose);width:110px}
 .sizedot{display:inline-block;border-radius:50%;flex:none}
 .paper{flex:1;overflow-y:auto;overscroll-behavior:contain;background:#FFFDFB}
-.sheet{position:relative;background-color:#FFFDFB;background-image:linear-gradient(transparent calc(100% - 1.5px),#EDE3E6 0);background-size:100% 38px;background-position:0 70px}
-.sheet::before{content:"";position:absolute;left:56px;top:0;bottom:0;width:1.5px;background:#F4C9D4}
+.sheet{position:relative;background-color:#FFFDFB;background-image:linear-gradient(transparent calc(100% - 1.5px),#EDE3E6 0);background-size:100% 40px;background-position:0 22px}
+.sheet::before{content:"";position:absolute;left:7%;top:0;bottom:0;width:1.5px;background:#F4C9D4}
 .sheet canvas{display:block;width:100%}
 #ink{position:relative;pointer-events:none}
 #live{position:absolute;left:0;top:0;touch-action:none}
-.paper.penonly #live{touch-action:pan-y}
-.pagehead{position:absolute;left:72px;top:18px;color:var(--soft);font-size:15px;pointer-events:none}
+.paper{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.pagehead{position:absolute;left:9%;top:6px;color:var(--soft);font-size:15px;pointer-events:none}
 /* Controles */
 .moods{display:flex;gap:6px}
 .mood{flex:1;border:0;border-radius:16px;background:var(--fill);padding:8px 0 6px;display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--soft);min-height:66px}
@@ -461,8 +461,8 @@ document.querySelectorAll("#rail button").forEach(b => b.onclick = () => show(b.
 document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => show(b.dataset.go));
 // ---------- Página a lápiz ----------
 const ink = (() => {
-  const base = $("#ink"), liveCv = $("#live"), sheet = $("#sheet"), paper = $("#paper"), W = 1000, H = 1500;
-  const bctx = base.getContext("2d"), lctx = liveCv.getContext("2d", { desynchronized: true }) || liveCv.getContext("2d");
+  const base = $("#ink"), liveCv = $("#live"), sheet = $("#sheet"), paper = $("#paper"), W = 1000, H = 2200, LINE = 58;
+  const bctx = base.getContext("2d"), lctx = liveCv.getContext("2d");
   const off = document.createElement("canvas"), octx = off.getContext("2d");
   // Grano para el lápiz de grafito: puntitos que quitan tinta al azar.
   const grain = (() => { const g = document.createElement("canvas"); g.width = g.height = 96; const c = g.getContext("2d"), img = c.createImageData(96, 96); for (let i = 0; i < img.data.length; i += 4) img.data[i + 3] = Math.random() < 0.35 ? 90 + Math.random() * 140 : 0; c.putImageData(img, 0, 0); return g; })();
@@ -479,7 +479,7 @@ const ink = (() => {
   const PENS = { boli: ["Bolígrafo", 3], pluma: ["Pluma", 3.5], lapiz: ["Lápiz", 3], marcador: ["Marcador", 5], caligrafia: ["Caligrafía", 4], resaltador: ["Resaltador", 6], borrador: ["Borrador", 6], trazo: ["Borrar trazo entero", 6] };
   const INKS = ["#2B2320", "#2F5DA8", "#C0392B", "#C24D68", "#3F7D55", "#6B4FA0", "#D9822B", "#7A7370"];
   const HIS = ["#F7D347", "#9BE15D", "#FF8FB1", "#7CC6FE", "#FFB347"];
-  const SMOOTH = [["Natural", 0], ["Suave", 0.5], ["Muy suave", 0.72]];
+  const SMOOTH = [["Natural", 0], ["Suave", 0.38], ["Muy suave", 0.62]];
   let prefs = { tool: "boli", color: INKS[0], hcolor: HIS[0], sizes: {}, smooth: 1 };
   try { prefs = { ...prefs, ...JSON.parse(localStorage.getItem("inkPrefs") || "{}") }; } catch {}
   const savePrefs = () => localStorage.setItem("inkPrefs", JSON.stringify(prefs));
@@ -499,7 +499,11 @@ const ink = (() => {
   function paint(ctx, s, extra) {
     const k = kind(s), p = extra && extra.length ? s.p.concat(extra) : s.p; if (!p.length || k === "trazo") return;
     const soft = k === "lapiz" || k === "resaltador", g = soft ? octx : ctx;
-    if (soft) { octx.setTransform(1, 0, 0, 1, 0, 0); octx.globalCompositeOperation = "source-over"; octx.clearRect(0, 0, off.width, off.height); octx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0); }
+    let bx = 0, by = 0, bw = 0, bh = 0;
+    if (soft) { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const q of p) { if (q[0] < x0) x0 = q[0]; if (q[0] > x1) x1 = q[0]; if (q[1] < y0) y0 = q[1]; if (q[1] > y1) y1 = q[1]; }
+      const m = s.w * 4 + 4, f = dpr * scale; bx = Math.max(0, Math.floor((x0 - m) * f)); by = Math.max(0, Math.floor((y0 - m) * f)); bw = Math.min(off.width, Math.ceil((x1 + m) * f)) - bx; bh = Math.min(off.height, Math.ceil((y1 + m) * f)) - by;
+      if (bw <= 0 || bh <= 0) return;
+      octx.setTransform(1, 0, 0, 1, 0, 0); octx.globalCompositeOperation = "source-over"; octx.clearRect(bx, by, bw, bh); octx.setTransform(f, 0, 0, f, 0, 0); }
     g.save(); g.lineCap = g.lineJoin = "round"; g.strokeStyle = g.fillStyle = s.c;
     if (k === "borrador") g.globalCompositeOperation = "destination-out";
     if (p.length === 1) { g.beginPath(); g.arc(p[0][0], p[0][1], (uniform(k) ? wU(s) : segW(s, p[0], p[0])) / 2, 0, 7); g.fill(); }
@@ -508,8 +512,8 @@ const ink = (() => {
       g.lineWidth = segW(s, a, b); g.beginPath(); g.moveTo(m0[0], m0[1]); g.quadraticCurveTo(a[0], a[1], m1[0], m1[1]); g.stroke(); }
     g.restore();
     if (soft) {
-      if (k === "lapiz") { octx.save(); octx.setTransform(1, 0, 0, 1, 0, 0); octx.globalCompositeOperation = "destination-out"; octx.fillStyle = octx.createPattern(grain, "repeat"); octx.fillRect(0, 0, off.width, off.height); octx.restore(); }
-      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = k === "lapiz" ? 0.85 : 0.42; if (k === "resaltador") ctx.globalCompositeOperation = "multiply"; ctx.drawImage(off, 0, 0); ctx.restore(); }
+      if (k === "lapiz") { octx.save(); octx.setTransform(1, 0, 0, 1, 0, 0); octx.globalCompositeOperation = "destination-out"; octx.fillStyle = octx.createPattern(grain, "repeat"); octx.fillRect(bx, by, bw, bh); octx.restore(); }
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = k === "lapiz" ? 0.85 : 0.42; if (k === "resaltador") ctx.globalCompositeOperation = "multiply"; ctx.drawImage(off, bx, by, bw, bh, bx, by, bw, bh); ctx.restore(); }
   }
   const clear = c => { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, c.canvas.width, c.canvas.height); c.restore(); };
   const redrawBase = () => { clear(bctx); strokes.forEach(s => paint(bctx, s)); };
@@ -517,11 +521,12 @@ const ink = (() => {
     if (hover) { lctx.save(); lctx.strokeStyle = "rgba(43,35,32,.45)"; lctx.lineWidth = 1 / scale; lctx.beginPath(); lctx.arc(hover[0], hover[1], hover[2], 0, 7); lctx.stroke(); lctx.restore(); } };
   const schedule = () => { if (!frame) frame = requestAnimationFrame(drawLive); };
 
-  const fit = () => { const w = sheet.clientWidth; if (!w) return; scale = w / W; dpr = window.devicePixelRatio || 1;
+  const fit = () => { const w = sheet.clientWidth; if (!w) return;
+    const wrap = paper.parentElement, top = wrap.getBoundingClientRect().top + $("#main").scrollTop; wrap.style.height = Math.max(440, window.innerHeight - top - 20) + "px"; scale = w / W; dpr = window.devicePixelRatio || 1;
     for (const c of [base, liveCv, off]) { c.width = Math.round(w * dpr); c.height = Math.round(H * scale * dpr); }
     base.style.height = liveCv.style.height = H * scale + "px";
     bctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0); lctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
-    sheet.style.backgroundSize = "100% " + (38 * scale) + "px"; sheet.style.backgroundPosition = "0 " + (70 * scale) + "px"; redrawBase(); drawLive(); };
+    sheet.style.backgroundSize = "100% " + (LINE * scale) + "px"; sheet.style.backgroundPosition = "0 " + (LINE * 0.55 * scale) + "px"; redrawBase(); drawLive(); };
 
   // Puntos: [x, y, presión, ms desde el inicio]. El suavizado sigue la punta con un poco de inercia, como una pluma de verdad.
   let t0 = 0;
@@ -530,7 +535,9 @@ const ink = (() => {
   function addPoint(e) {
     let [x, y, pr, t] = rawPt(e); rawLast = [x, y, pr, t];
     const p = stroke.p, last = p.at(-1), k = SMOOTH[prefs.smooth]?.[1] ?? 0;
-    if (last) { if (Math.hypot(x - last[0], y - last[1]) < 0.6) return false; x = last[0] + (x - last[0]) * (1 - k); y = last[1] + (y - last[1]) * (1 - k); pr = last[2] + (pr - last[2]) * 0.45; }
+    if (last) { const dist = Math.hypot(x - last[0], y - last[1]); if (dist < 0.5) return false;
+      const v = dist / Math.max(1, t - (last[3] || 0)), kk = k * Math.min(1, Math.max(0.25, 1 - v * 0.6));
+      x = last[0] + (x - last[0]) * (1 - kk); y = last[1] + (y - last[1]) * (1 - kk); pr = last[2] + (pr - last[2]) * 0.5; }
     p.push([r1(x), r1(y), Math.round(pr * 100) / 100, t]); return true;
   }
   const allowed = e => {
@@ -543,15 +550,21 @@ const ink = (() => {
   const snap = () => { undoS.push(strokes.slice()); if (undoS.length > 80) undoS.shift(); redoS = []; };
   const eraseAt = (x, y, r) => { const before = strokes.length; strokes = strokes.filter(s => kind(s) === "borrador" || !s.p.some(q => Math.hypot(q[0] - x, q[1] - y) < r + (uniform(kind(s)) ? wU(s) : s.w) / 2)); return strokes.length !== before; };
 
+  let pan = null;
+  liveCv.addEventListener("contextmenu", e => e.preventDefault());
   liveCv.addEventListener("pointerdown", e => {
-    if (!allowed(e)) return; e.preventDefault(); liveCv.setPointerCapture(e.pointerId); t0 = e.timeStamp;
+    if (!allowed(e)) { if (e.pointerType === "touch" && !stroke) { pan = { id: e.pointerId, y: e.clientY, top: paper.scrollTop, mainTop: $("#main").scrollTop, v: 0, t: e.timeStamp }; liveCv.setPointerCapture(e.pointerId); } return; }
+    if (stroke) return; e.preventDefault(); liveCv.setPointerCapture(e.pointerId); t0 = e.timeStamp;
     const t = (e.buttons & 32) ? "borrador" : prefs.tool;
-    stroke = { t, c: t === "resaltador" ? prefs.hcolor : prefs.color, w: size(t), p: [] }; predicted = [];
+    stroke = { t, c: t === "resaltador" ? prefs.hcolor : prefs.color, w: size(t), p: [] }; predicted = []; Object.defineProperty(stroke, "pid", { value: e.pointerId, enumerable: false });
     if (t === "borrador" || t === "trazo") snap();
     addPoint(e); move(e);
   });
   function move(e) {
-    if (!stroke) return;
+    if (pan && e.pointerId === pan.id) { const dy = pan.y - e.clientY, max = paper.scrollHeight - paper.clientHeight, want = pan.top + dy;
+      paper.scrollTop = Math.max(0, Math.min(max, want)); const extra = want - paper.scrollTop; $("#main").scrollTop = pan.mainTop + extra;
+      const dt = Math.max(1, e.timeStamp - pan.t); pan.v = (pan.lastY ?? pan.y) - e.clientY; pan.v /= dt; pan.lastY = e.clientY; pan.t = e.timeStamp; return; }
+    if (!stroke || e.pointerId !== stroke.pid) return;
     const k = kind(stroke), evs = e.getCoalescedEvents && e.type === "pointermove" ? e.getCoalescedEvents() : [e];
     for (const ev of evs) { const n = stroke.p.length, added = addPoint(ev);
       if (k === "borrador" && added && n) { const a = stroke.p[n - 1], b = stroke.p[n]; bctx.save(); bctx.globalCompositeOperation = "destination-out"; bctx.lineCap = "round"; bctx.lineWidth = wU(stroke); bctx.beginPath(); bctx.moveTo(a[0], a[1]); bctx.lineTo(b[0], b[1]); bctx.stroke(); bctx.restore(); }
@@ -561,7 +574,9 @@ const ink = (() => {
     schedule();
   }
   liveCv.addEventListener("pointermove", move);
-  const end = () => { if (!stroke) return; const k = kind(stroke);
+  const glide = v => { if (Math.abs(v) < 0.05) return; paper.scrollTop += v * 16; requestAnimationFrame(() => glide(v * 0.94)); };
+  const end = e => { if (pan && e && e.pointerId === pan.id) { const v = pan.v; pan = null; glide(v); return; }
+    if (!stroke || (e && e.pointerId !== undefined && stroke.pid !== undefined && e.pointerId !== stroke.pid)) return; const k = kind(stroke);
     if (rawLast && stroke.p.length && SMOOTH[prefs.smooth]?.[1]) { const l = stroke.p.at(-1); if (Math.hypot(rawLast[0] - l[0], rawLast[1] - l[1]) > 0.6) stroke.p.push([r1(rawLast[0]), r1(rawLast[1]), l[2], rawLast[3]]); }
     if (k === "trazo") { if (undoS.length && undoS.at(-1).length === strokes.length) undoS.pop(); }
     else if (k === "borrador") strokes.push(stroke);
@@ -570,7 +585,7 @@ const ink = (() => {
   liveCv.addEventListener("pointerup", end); liveCv.addEventListener("pointercancel", end);
   liveCv.addEventListener("pointerleave", () => { if (!stroke && hover) { hover = null; schedule(); } });
 
-  let inkT; const save = () => { clearTimeout(inkT); const k = cur, s = strokes; inkT = setTimeout(async () => { await DB.set("ink:" + k, s); window.onInkSaved?.(); }, 300); };
+  let inkT; const save = () => { clearTimeout(inkT); const k = cur, s = strokes; inkT = setTimeout(async () => { await DB.set("ink:" + k, s); window.onInkSaved?.(k, s); }, 300); };
   $("#undo").onclick = () => { if (!undoS.length) return; redoS.push(strokes); strokes = undoS.pop(); redrawBase(); save(); };
   $("#redo").onclick = () => { if (!redoS.length) return; undoS.push(strokes); strokes = redoS.pop(); redrawBase(); save(); };
   $("#clearInk").onclick = () => { if (strokes.length && confirm("¿Borrar todo lo escrito en esta página? Puedes recuperarlo con Deshacer.")) { snap(); strokes = []; redrawBase(); save(); } };
@@ -600,7 +615,7 @@ const ink = (() => {
 
 // ---------- Miniaturas de las páginas escritas ----------
 function thumb(cv, strokes) {
-  const r = cv.getBoundingClientRect(), w = r.width || +cv.dataset.w, h = r.height || +cv.dataset.h, dpr = window.devicePixelRatio || 1;
+  const r = cv.getBoundingClientRect(), w = r.width || +cv.dataset.w, h = r.height || +cv.dataset.h, dpr = window.devicePixelRatio || 1; // muestra la parte de arriba de la hoja
   cv.width = w * dpr; cv.height = h * dpr; const c = cv.getContext("2d"), s = cv.width / 1000;
   c.lineCap = c.lineJoin = "round";
   for (const st of strokes || []) { const t = { pen: "boli", hi: "resaltador", eraser: "borrador" }[st.t] || st.t; if (!st.p?.length || t === "trazo") continue;
@@ -685,7 +700,7 @@ function renderJournal() {
   if (jMode === "mano") requestAnimationFrame(() => ink.fit());
   renderEntries();
 }
-window.onInkSaved = () => { if (view === "diario") renderEntries(); };
+window.onInkSaved = (k, s) => { const cv = document.querySelector(`.entry[data-k="${k}"] canvas`); if (cv) { thumb(cv, s); const sn = cv.parentElement.querySelector(".snip"); if (sn && !(day.note || "").trim()) sn.textContent = s.length ? "Escrito a mano" : "Página en blanco"; } };
 async function renderEntries() {
   const keys = await DB.keys(), dates = new Set([todayKey(), cur]);
   for (const k of keys) if (typeof k === "string" && (k.startsWith("ink:") || k.startsWith("day:"))) dates.add(k.slice(4));
@@ -694,7 +709,7 @@ async function renderEntries() {
     const strokes = (await DB.get("ink:" + k)) || [], d = k === cur ? day : fillDay(await DB.get("day:" + k)), txt = (d.note || "").trim();
     if (!strokes.length && !txt && k !== todayKey() && k !== cur) continue;
     const off = diffDays(todayKey(), k);
-    rows.push(el("button", { class: "entry" + (k === cur ? " on" : ""), onclick: () => openDay(k) }, thumbCv(strokes, 54, 72),
+    rows.push(el("button", { class: "entry" + (k === cur ? " on" : ""), "data-k": k, onclick: () => openDay(k) }, thumbCv(strokes, 54, 72),
       el("div", { style: "min-width:0" }, el("b", {}, (off === 0 ? "Hoy" : off === -1 ? "Ayer" : cap(fmt(dateOf(k), { weekday: "short", day: "numeric", month: "short" }))) + (d.mood != null ? " " + MOODS[d.mood][0] : "")),
         el("div", { class: "snip" }, txt || (strokes.length ? "Escrito a mano" : "Página en blanco")))));
   }
