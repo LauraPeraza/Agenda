@@ -4,11 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FBF8F9">
+<meta name="color-scheme" content="only light">
 <title>Mi Agenda</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
 :root{
+  color-scheme:only light;
   --bg:#FBF8F9; --card:#FFFFFF; --ink:#1F1A1C; --soft:#7B6F74; --line:#EFE6EA; --fill:#F6F0F2;
   --rose:#E0607E; --rose-d:#B8405E; --rose-l:#FCE9EF; --lilac:#8E7AD6; --lilac-l:#F0ECFB;
   --sage:#3E9A72; --sage-l:#E2F3EA; --sky:#3E86D8; --sky-l:#E7F0FC; --gold:#D99A2B; --gold-l:#FCF2DE;
@@ -501,9 +503,10 @@ const ink = (() => {
     const soft = k === "lapiz" || k === "resaltador", g = soft ? octx : ctx;
     let bx = 0, by = 0, bw = 0, bh = 0;
     if (soft) { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const q of p) { if (q[0] < x0) x0 = q[0]; if (q[0] > x1) x1 = q[0]; if (q[1] < y0) y0 = q[1]; if (q[1] > y1) y1 = q[1]; }
-      const m = s.w * 4 + 4, f = dpr * scale; bx = Math.max(0, Math.floor((x0 - m) * f)); by = Math.max(0, Math.floor((y0 - m) * f)); bw = Math.min(off.width, Math.ceil((x1 + m) * f)) - bx; bh = Math.min(off.height, Math.ceil((y1 + m) * f)) - by;
+      const m = s.w * 4 + 4, f = dpr * scale; bx = Math.max(0, Math.floor((x0 - m) * f)); by = Math.max(0, Math.floor((y0 - m) * f)); bw = Math.min(base.width, Math.ceil((x1 + m) * f)) - bx; bh = Math.min(base.height, Math.ceil((y1 + m) * f)) - by;
       if (bw <= 0 || bh <= 0) return;
-      octx.setTransform(1, 0, 0, 1, 0, 0); octx.globalCompositeOperation = "source-over"; octx.clearRect(bx, by, bw, bh); octx.setTransform(f, 0, 0, f, 0, 0); }
+      if (off.width < bw || off.height < bh) { off.width = Math.max(off.width, bw); off.height = Math.max(off.height, bh); }
+      octx.setTransform(1, 0, 0, 1, 0, 0); octx.globalCompositeOperation = "source-over"; octx.clearRect(0, 0, bw, bh); octx.setTransform(f, 0, 0, f, -bx, -by); }
     g.save(); g.lineCap = g.lineJoin = "round"; g.strokeStyle = g.fillStyle = s.c;
     if (k === "borrador") g.globalCompositeOperation = "destination-out";
     if (p.length === 1) { g.beginPath(); g.arc(p[0][0], p[0][1], (uniform(k) ? wU(s) : segW(s, p[0], p[0])) / 2, 0, 7); g.fill(); }
@@ -512,8 +515,8 @@ const ink = (() => {
       g.lineWidth = segW(s, a, b); g.beginPath(); g.moveTo(m0[0], m0[1]); g.quadraticCurveTo(a[0], a[1], m1[0], m1[1]); g.stroke(); }
     g.restore();
     if (soft) {
-      if (k === "lapiz") { octx.save(); octx.setTransform(1, 0, 0, 1, 0, 0); octx.globalCompositeOperation = "destination-out"; octx.fillStyle = octx.createPattern(grain, "repeat"); octx.fillRect(bx, by, bw, bh); octx.restore(); }
-      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = k === "lapiz" ? 0.85 : 0.42; if (k === "resaltador") ctx.globalCompositeOperation = "multiply"; ctx.drawImage(off, bx, by, bw, bh, bx, by, bw, bh); ctx.restore(); }
+      if (k === "lapiz") { octx.save(); octx.setTransform(1, 0, 0, 1, 0, 0); octx.globalCompositeOperation = "destination-out"; octx.fillStyle = octx.createPattern(grain, "repeat"); octx.fillRect(0, 0, bw, bh); octx.restore(); }
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = k === "lapiz" ? 0.85 : 0.42; if (k === "resaltador") ctx.globalCompositeOperation = "multiply"; ctx.drawImage(off, 0, 0, bw, bh, bx, by, bw, bh); ctx.restore(); }
   }
   const clear = c => { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, c.canvas.width, c.canvas.height); c.restore(); };
   const redrawBase = () => { clear(bctx); strokes.forEach(s => paint(bctx, s)); };
@@ -523,7 +526,9 @@ const ink = (() => {
 
   const fit = () => { const w = sheet.clientWidth; if (!w) return;
     const wrap = paper.parentElement, top = wrap.getBoundingClientRect().top + $("#main").scrollTop; wrap.style.height = Math.max(440, window.innerHeight - top - 20) + "px"; scale = w / W; dpr = window.devicePixelRatio || 1;
-    for (const c of [base, liveCv, off]) { c.width = Math.round(w * dpr); c.height = Math.round(H * scale * dpr); }
+    dpr = Math.min(dpr, Math.sqrt(3.5e6 / (w * H * scale)));
+    for (const c of [base, liveCv]) { c.width = Math.round(w * dpr); c.height = Math.round(H * scale * dpr); }
+    off.width = off.height = 1;
     base.style.height = liveCv.style.height = H * scale + "px";
     bctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0); lctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
     sheet.style.backgroundSize = "100% " + (LINE * scale) + "px"; sheet.style.backgroundPosition = "0 " + (LINE * 0.55 * scale) + "px"; redrawBase(); drawLive(); };
@@ -610,6 +615,8 @@ const ink = (() => {
   $("#sizeR").oninput = e => { prefs.sizes[prefs.tool] = +e.target.value; savePrefs(); toolbar(); };
   toolbar();
   window.addEventListener("resize", () => fit());
+  for (const c of [base, liveCv]) c.addEventListener("contextrestored", () => { lctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0); bctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0); redrawBase(); drawLive(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && sheet.clientWidth) fit(); });
   return { fit, load: async k => { strokes = (await DB.get("ink:" + k)) || []; undoS = []; redoS = []; stroke = null; fit(); } };
 })();
 
