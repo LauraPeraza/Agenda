@@ -4,11 +4,17 @@ Agenda tipo diario para escribir con el lápiz en una tablet Lenovo (Android). F
 
 **Qué incluye**
 
-- **Hoy:** una página con renglones para escribir a mano (lápiz, resaltador y borrador, 5 colores, 3 grosores, deshacer y modo "Solo lápiz" para que la mano no raye). Al lado tienes estado de ánimo, agua, sueño, hábitos, medicamentos y vitaminas, pendientes, gratitud, ejercicio, periodo, gastos del día y notas con teclado.
-- **Hábitos:** el mes completo en cuadros, con los días cumplidos y la racha, y un resumen de agua y ánimo.
+- **Hoy:** un tablero con el ánimo, los eventos, los hábitos del día, el agua, el sueño, los pendientes, la gratitud, los medicamentos y vitaminas, el dinero del día, el ejercicio y el periodo.
+- **Diario:** la lista de tus entradas con miniaturas, una pregunta del día y una página con renglones para escribir a mano, o en modo "Escrito" con teclado.
+  - 8 herramientas: bolígrafo, pluma (el trazo cambia con la presión y la velocidad), lápiz de grafito, marcador, caligrafía, resaltador, borrador y borrar trazo entero.
+  - 8 colores más uno libre, grosor ajustable, deshacer y rehacer.
+  - Tres niveles de trazo (Natural, Suave y Muy suave) que estabilizan la letra.
+  - Modo "Solo lápiz": la mano no raya y el dedo mueve la página. Se activa solo la primera vez que usas el lápiz.
+- **Hábitos:** crea hábitos con ícono, color e ideas sugeridas, para todos los días, algunos días de la semana o cierto número de veces por semana. Muestra la semana actual, la racha y el mes completo. Puedes editarlos, archivarlos o eliminarlos.
+- **Dinero:** gastos e ingresos con un teclado de números propio, atajos (+$1.000, +$5.000…) y categorías. Incluye el resumen del mes, el presupuesto con lo que te queda por día, los gastos por categoría y todos los movimientos.
 - **Ciclo:** calendario del periodo con flujo y síntomas, ciclo promedio y fecha estimada del próximo periodo. Es una estimación según tus registros, no un dato médico.
-- **Calendario:** tu Google Calendar dentro de la agenda. Además, si la configuras (ver más abajo), la página de Hoy muestra los eventos del día.
-- **Ajustes:** tus hábitos, medicamentos, meta de agua, PIN, Google y copia de seguridad.
+- **Calendario:** tu Google Calendar dentro de la agenda.
+- **Ajustes:** medicamentos, meta de agua, Google, PIN y copia de seguridad.
 
 ## Tus datos son privados
 
